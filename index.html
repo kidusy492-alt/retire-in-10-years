@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Retire By 35 — Complete Financial Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<script src="https://unpkg.com/prop-types@15.8.1/prop-types.min.js"></script>
+<script src="https://unpkg.com/recharts@2.8.0/umd/Recharts.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#060D1A;font-family:'Segoe UI',sans-serif;color:#F9FAFB;min-height:100vh}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:#060D1A}::-webkit-scrollbar-thumb{background:#1e2d47;border-radius:3px}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.fi{animation:fadeIn 0.3s ease}
+table{border-collapse:collapse;width:100%}
+</style>
+</head>
+<body><div id="root"></div>
+<script type="text/babel">
+const {useState}=React;
+const {AreaChart,Area,BarChart,Bar,LineChart,Line,PieChart,Pie,Cell,XAxis,YAxis,CartesianGrid,Tooltip,Legend,ResponsiveContainer}=Recharts;
+const C={bg:'#060D1A',card:'#0D1B2E',card2:'#0F2744',border:'#1A3355',gold:'#F5A623',teal:'#00D4C8',green:'#22C55E',red:'#EF4444',purple:'#8B5CF6',blue:'#3B82F6',gray:'#6B7280',lgray:'#94A3B8',navy:'#0F172A'};
+const fmt=n=>n>=1000000?'$'+(n/1000000).toFixed(1)+'M':n>=1000?'$'+Math.round(n/1000)+'K':'$'+n;
+
+const DATA=[{"age":26,"portfolio":12450,"se":0,"s2e":0,"re":0,"cw":0,"nw":12450,"eng":4600,"her":3400,"s1":0,"s2":0,"rei":0,"cwi":0,"pi":0,"tp":0,"ti":8000},{"age":27,"portfolio":33154,"se":0,"s2e":0,"re":0,"cw":0,"nw":33154,"eng":4600,"her":3400,"s1":0,"s2":0,"rei":0,"cwi":0,"pi":0,"tp":0,"ti":8000},{"age":28,"portfolio":55515,"se":0,"s2e":0,"re":0,"cw":0,"nw":55515,"eng":4600,"her":3400,"s1":0,"s2":0,"rei":0,"cwi":0,"pi":0,"tp":0,"ti":8000},{"age":29,"portfolio":79664,"se":0,"s2e":0,"re":0,"cw":0,"nw":79664,"eng":4600,"her":3400,"s1":0,"s2":0,"rei":0,"cwi":0,"pi":0,"tp":0,"ti":8000},{"age":30,"portfolio":105745,"se":60000,"s2e":0,"re":0,"cw":0,"nw":165745,"eng":4600,"her":3400,"s1":3500,"s2":0,"rei":0,"cwi":0,"pi":0,"tp":3500,"ti":11500},{"age":31,"portfolio":133913,"se":89000,"s2e":0,"re":0,"cw":0,"nw":222913,"eng":4600,"her":3400,"s1":4250,"s2":0,"rei":0,"cwi":0,"pi":0,"tp":4250,"ti":12250},{"age":32,"portfolio":164335,"se":118000,"s2e":0,"re":0,"cw":0,"nw":282335,"eng":4600,"her":3400,"s1":5000,"s2":0,"rei":0,"cwi":0,"pi":0,"tp":5000,"ti":13000},{"age":33,"portfolio":197190,"se":147000,"s2e":0,"re":60000,"cw":0,"nw":404190,"eng":4600,"her":2000,"s1":5750,"s2":0,"rei":1500,"cwi":0,"pi":0,"tp":7250,"ti":13850},{"age":34,"portfolio":232673,"se":176000,"s2e":0,"re":75000,"cw":0,"nw":483673,"eng":4600,"her":2000,"s1":6500,"s2":0,"rei":2000,"cwi":0,"pi":0,"tp":8500,"ti":15100},{"age":35,"portfolio":269962,"se":205000,"s2e":0,"re":90000,"cw":0,"nw":564962,"eng":5200,"her":0,"s1":7250,"s2":0,"rei":2500,"cwi":0,"pi":900,"tp":10650,"ti":15850},{"age":36,"portfolio":310234,"se":234000,"s2e":0,"re":105000,"cw":0,"nw":649234,"eng":5200,"her":0,"s1":8000,"s2":0,"rei":3000,"cwi":0,"pi":1034,"tp":12034,"ti":17234},{"age":37,"portfolio":353727,"se":263000,"s2e":70000,"re":120000,"cw":0,"nw":806727,"eng":5200,"her":0,"s1":8000,"s2":2000,"rei":3500,"cwi":0,"pi":1179,"tp":14679,"ti":19879},{"age":38,"portfolio":400700,"se":292000,"s2e":98000,"re":135000,"cw":0,"nw":925700,"eng":5200,"her":0,"s1":8000,"s2":3000,"rei":4000,"cwi":0,"pi":1336,"tp":16336,"ti":21536},{"age":39,"portfolio":451431,"se":321000,"s2e":126000,"re":150000,"cw":0,"nw":1048431,"eng":5200,"her":0,"s1":8000,"s2":4000,"rei":4500,"cwi":0,"pi":1505,"tp":18005,"ti":23205},{"age":40,"portfolio":506221,"se":350000,"s2e":154000,"re":165000,"cw":0,"nw":1175221,"eng":6000,"her":0,"s1":8000,"s2":5000,"rei":5000,"cwi":0,"pi":1687,"tp":19687,"ti":25687},{"age":41,"portfolio":565393,"se":350000,"s2e":182000,"re":180000,"cw":0,"nw":1277393,"eng":6000,"her":0,"s1":8000,"s2":6000,"rei":5400,"cwi":0,"pi":1885,"tp":21285,"ti":27285},{"age":42,"portfolio":629299,"se":350000,"s2e":210000,"re":195000,"cw":0,"nw":1384299,"eng":6000,"her":0,"s1":8000,"s2":7000,"rei":5400,"cwi":0,"pi":2098,"tp":22498,"ti":28498},{"age":43,"portfolio":698318,"se":350000,"s2e":238000,"re":210000,"cw":500000,"nw":1996318,"eng":6000,"her":0,"s1":8000,"s2":7000,"rei":5400,"cwi":5000,"pi":2328,"tp":27728,"ti":33728},{"age":44,"portfolio":772859,"se":350000,"s2e":261000,"re":225000,"cw":580000,"nw":2188859,"eng":6000,"her":0,"s1":8000,"s2":7000,"rei":5400,"cwi":10000,"pi":2576,"tp":32976,"ti":38976},{"age":45,"portfolio":853362,"se":350000,"s2e":284000,"re":240000,"cw":660000,"nw":2387362,"eng":6000,"her":0,"s1":8000,"s2":7000,"rei":5400,"cwi":15000,"pi":2845,"tp":38245,"ti":44245},{"age":46,"portfolio":940306,"se":350000,"s2e":307000,"re":255000,"cw":740000,"nw":2592306,"eng":6000,"her":0,"s1":8000,"s2":7000,"rei":5400,"cwi":20000,"pi":3134,"tp":43534,"ti":49534},{"age":47,"portfolio":1034206,"se":350000,"s2e":330000,"re":270000,"cw":820000,"nw":2804206,"eng":6000,"her":0,"s1":8000,"s2":7000,"rei":5400,"cwi":25000,"pi":3447,"tp":48847,"ti":54847}];
+
+const d35=DATA.find(d=>d.age===35),d40=DATA.find(d=>d.age===40),d45=DATA.find(d=>d.age===45),d47=DATA.find(d=>d.age===47);
+
+const PHASES=[
+{id:0,label:'Phase 0',sub:'Months 1-4',color:C.red,icon:'💳',headline:'Kill the Credit Card',goal:'Eliminate $6,000 credit card debt at ~20% interest. Most expensive debt. Every day it exists it costs you money.',what:['Put $1,800/month toward credit card on top of minimums','Start $500/month emergency fund simultaneously','Begin $500/month VOO investments — never stop even while killing debt','Begin $500/month Roth IRA contributions combined','Start $500/month gas station fund — build the habit early'],achieve:'Credit card $0. Emergency fund $3,200. Gas station fund $2,000. Portfolio $2,000 started.',milestones:['Month 1: First $1,800 hits credit card','Month 2: Balance below $3,000','Month 4: Credit card GONE','Month 4: Emergency fund $3,200','Month 4: Gas station fund started'],warning:'Your student loan at 12% interest is next. Do not delay after the credit card is gone.',income:[{l:'Combined net income',v:8000}],expenses:[{l:'Rent',v:1300},{l:'Food',v:600},{l:'Your car',v:250},{l:'Her car',v:550},{l:'Utilities/phone',v:300},{l:'Your loan min',v:230},{l:'Her loan min',v:100},{l:'Misc',v:300}],allocs:[{l:'Credit card payoff',v:1800,c:C.red},{l:'Emergency fund',v:800,c:C.teal},{l:'Gas station fund',v:500,c:C.gold},{l:'VOO/QQQ',v:500,c:C.blue},{l:'Roth IRA',v:500,c:C.purple},{l:'Buffer',v:270,c:C.gray}]},
+{id:1,label:'Phase 1',sub:'Months 5-11',color:C.teal,icon:'🎓',headline:'Kill Your Student Loan',goal:'Eliminate $15,000 student loan at 12% interest. Redirect the full $1,800 that was killing the credit card directly here.',what:['Redirect $1,800 from credit card to student loan','$230 minimum + $1,800 extra = $2,030/month on loan','Gone in about 8 months at this pace','Finish building emergency fund to $8,000','Increase gas station fund to $800/month','Increase VOO investments to $700/month'],achieve:'Student loan $0. Emergency fund $8,000. Gas station fund $7,600. Portfolio $9,800. Zero consumer debt.',milestones:['Month 5: $2,030/month hits loan','Month 8: Student loan GONE','Month 11: Emergency fund $8,000','Month 11: Gas station fund $7,600','Month 11: Portfolio $9,800'],warning:'Once loan is gone redirect everything to gas station fund. Do not inflate lifestyle.',income:[{l:'Combined net income',v:8000}],expenses:[{l:'Rent',v:1300},{l:'Food',v:600},{l:'Your car',v:250},{l:'Her car',v:550},{l:'Utilities/phone',v:300},{l:'Her loan min',v:100},{l:'Misc',v:300}],allocs:[{l:'Your loan aggressive',v:2030,c:C.teal},{l:'Emergency fund finish',v:400,c:C.teal},{l:'Gas station fund',v:800,c:C.gold},{l:'VOO/QQQ',v:700,c:C.blue},{l:'Roth IRA',v:500,c:C.purple},{l:'Buffer',v:170,c:C.gray}]},
+{id:2,label:'Phase 2',sub:'Months 12-36',color:C.gold,icon:'⛽',headline:'Stack the Gas Station Fund',goal:'Build $90,000-100,000 total for gas station down payment PLUS working capital. Never touch the portfolio. $2,500/month to station fund for 24 months.',what:['$2,500/month directly to gas station fund','$1,000/month to VOO/QQQ brokerage','$583/month to Roth IRA combined','$400/month extra to her student loan','No lifestyle upgrades — live like you are still in retail','Learn gas station operations every day at current job','Ask bossman about fuel pricing, financials, regulatory compliance'],achieve:'$90,000-100,000 total in gas station fund including working capital. Portfolio $35,000+. Her loan down to ~$25,000. SBA loan application ready.',milestones:['Month 12: Fund hits $10K','Month 18: Fund hits $25K','Month 24: Fund hits $42K','Month 30: Fund hits $55K','Month 36: Fund hits $90K+ — SBA READY'],warning:'Budget $90K-100K not just $60K. Transaction costs and working capital add $30-40K on top of down payment. Never arrive at closing with nothing left.',income:[{l:'Combined net income',v:8000}],expenses:[{l:'Rent',v:1300},{l:'Food',v:600},{l:'Your car',v:250},{l:'Her car',v:550},{l:'Utilities/phone',v:300},{l:'Her loan min+extra',v:500},{l:'Misc',v:300}],allocs:[{l:'Gas station fund',v:2500,c:C.gold},{l:'VOO/QQQ',v:1000,c:C.blue},{l:'Roth IRA',v:583,c:C.purple},{l:'Her loan extra',v:400,c:C.lgray},{l:'Buffer',v:217,c:C.gray}]},
+{id:3,label:'Phase 3',sub:'Age 29-30',color:C.purple,icon:'🏪',headline:'Buy the Gas Station',goal:'Use $60K as SBA down payment for existing station priced $250-350K. Roll $30K working capital into SBA loan. Buy through LLC. Never buy in personal name.',what:['Search BizBuySell, business brokers, fuel distributor referrals','Target stations with proven cash flow — 3 years tax returns required','Phase 1 AND Phase 2 environmental assessment — never skip','Apply SBA 7(a) loan — Live Oak Bank specializes in gas stations','S-Corp election immediately — saves $13,000-14,000/year in self-employment tax','Find and build relationship with operator-partner candidate from Station 1 staff','Form single-member LLC before closing'],achieve:'You are a business owner. Station generates $3,500-5,000/month net Year 1. Monthly income hits $11,500+.',milestones:['Age 29: SBA application submitted','Age 30: Station purchased — keys in hand','Month 3: Operations stable','Year 1: Station $3,500+/month','Year 2: Optimized to $5,000+/month'],warning:'Station must be bought BEFORE she slows down. Business income replaces her salary not the other way around. Environmental assessment is non-negotiable.',income:[{l:'Engineering salary',v:4600},{l:'Her income',v:3400},{l:'Station net profit Year 1',v:3500}],expenses:[{l:'Living expenses',v:3630},{l:'SBA loan payment',v:2800},{l:'Her student loan extra',v:600}],allocs:[{l:'VOO/QQQ continues',v:1000,c:C.blue},{l:'Roth IRA',v:583,c:C.purple},{l:'Station 2 fund starts',v:800,c:C.gold},{l:'Buffer',v:987,c:C.gray}]},
+{id:4,label:'Phase 4',sub:'Age 30-33',color:C.blue,icon:'👶',headline:'Grow the Business + Baby',goal:'Optimize station operations, grow profits, pay down her loan, buy quadplex at 32-33, and have your baby. Station being profitable is what makes all of this affordable.',what:['Optimize station margins — every category audited monthly','Station grows from $3,500 to $6,000+/month by Year 3','Her student loan paid off aggressively — gone by 32-33','Age 32-33: Buy quadplex with $150K from station profits — 3 units rented at $1,800 each','Net housing cost drops to ~$342/month after rental income','Baby arrives age 31-32 (she is 35-36) — station covers maternity leave','Never stop VOO and Roth contributions'],achieve:'Her loan paid off. Station $6,000+/month. Quadplex generating $5,400/month rental income when you move out. Baby here. Engineering optional approaching.',milestones:['Age 30: Station Year 1 profitable','Age 31-32: Baby arrives (she is 35-36)','Age 32: Her student loan GONE','Age 32-33: Quadplex purchased $150K down','Age 33: Station hitting $6,000+/month'],warning:'Quadplex funded from station profits not portfolio. Never touch the investment portfolio for real estate purchases. Save $3,500-4,000/month toward quadplex down payment from station surplus.',income:[{l:'Engineering',v:4600},{l:'Her income reducing',v:2500},{l:'Station net profit',v:5500}],expenses:[{l:'Living expenses with baby',v:5000},{l:'SBA loan payment',v:2800},{l:'Her loan finishing',v:400},{l:'Baby expenses',v:800}],allocs:[{l:'Quadplex fund $3,500/mo',v:3500,c:C.teal},{l:'VOO/QQQ',v:700,c:C.blue},{l:'Roth IRA',v:583,c:C.purple},{l:'Buffer',v:514,c:C.gray}]},
+{id:5,label:'Phase 5',sub:'Age 33-35',color:C.green,icon:'🎯',headline:'Engineering Becomes Optional',goal:'Station covers living expenses. Quadplex covers housing. Portfolio compounding 9 years. PE license imminent or achieved. Engineering is now a choice.',what:['Station generating $6,000-8,000/month net','Quadplex rental income $5,400/month when you move out at 35','PE license — passed at year 4, licensed at age 30','Station 2 fund building — $3,000/month from combined surplus','Portfolio approaching $270,000 after 9 years compounding','Start planning Station 2 acquisition — target age 36-37','Move to family home at 35 — quadplex becomes pure rental'],achieve:'Net worth ~$565,000. Monthly passive income $10,650 without working. Engineering optional. Work is a choice. Phase 1 complete.',milestones:['Age 30: PE LICENSE — automatic salary increase','Age 33: Engineering optional','Age 34: Station 2 planning begins','Age 35: NET WORTH ~$565,000','Age 35: PASSIVE INCOME $10,650/month — RETIRED'],warning:'Do not stop investing when you hit the goal. The expansion phase 35-47 is where generational wealth is built. Station 2 fund needs to be ready.',income:[{l:'Station net profit',v:7000},{l:'Engineering optional',v:5200},{l:'Quadplex rental 3 units',v:5400},{l:'Portfolio income 4%',v:900}],expenses:[{l:'Living expenses upgraded',v:5500},{l:'SBA loan 5 years left',v:2800}],allocs:[{l:'Station 2 fund',v:3000,c:C.gold},{l:'VOO/QQQ',v:1500,c:C.blue},{l:'Roth IRA',v:583,c:C.purple},{l:'Buffer',v:1117,c:C.gray}]},
+{id:6,label:'Expansion',sub:'Age 35-47',color:C.gold,icon:'🚀',headline:'Generational Wealth — Station 2, Car Wash, Destination Station',goal:'Retire by 35 was Phase 1. The expansion is where you go from comfortable to wealthy. Each asset funds the next. By 40 millionaire. By 47 net worth $2.8M.',what:['Age 36-37: Station 2 using operator-partner model — funded by Station 1 cash flow','Age 43-45: Develop car wash from scratch using PE license saving $250-350K in soft costs','Age 45-47: Build Destination Station concept — deli, detailing, loyalty program, fuel rewards','Use mentorship ownership model — trusted operator gets 15% stake runs it like their own','PE engineering advantage reduces every development cost by $250-350K','Portfolio compounding untouched — $850K+ by age 45'],achieve:'Net worth $2.8M+ by age 47. Monthly passive income $48,000+. Annual income $580,000+. True generational wealth. Children inherit assets not debt.',milestones:['Age 36-37: Station 2 purchased','Age 40: MILLIONAIRE — $1.17M net worth','Age 43: Car wash development begins','Age 45: Destination Station concept launches','Age 47: NET WORTH $2.8M+'],warning:'Never try to fund two major acquisitions simultaneously. Station 2 funded by Station 1. Car wash funded by two stations. Quadplex funded before Station 2. Sequence everything.',income:[{l:'Station 1',v:8000},{l:'Station 2',v:7000},{l:'Quadplex rental',v:5400},{l:'Car wash (age 43+)',v:15000},{l:'Portfolio income',v:2845},{l:'Engineering if chosen',v:6000}],expenses:[{l:'Living expenses upgraded',v:6000},{l:'SBA loans combined',v:5600},{l:'Car wash debt service',v:8000}],allocs:[{l:'Destination Station fund',v:5000,c:C.gold},{l:'Investments',v:2000,c:C.blue},{l:'Buffer/lifestyle',v:2800,c:C.gray}]}
+];
+
+const Card=({children,border,style:sx={}})=>(
+<div style={{background:C.card,border:'1px solid '+(border||C.border),borderRadius:12,padding:16,...sx}}>{children}</div>
+);
+const Tip=({color,label,value,sub})=>(
+<div style={{flex:1,minWidth:100,background:C.card2,borderRadius:10,padding:'12px 14px',borderTop:'3px solid '+color,textAlign:'center'}}>
+<div style={{fontSize:19,fontWeight:800,color,fontFamily:'monospace'}}>{value}</div>
+<div style={{fontSize:9,color:C.gray,fontWeight:700,marginTop:3}}>{label}</div>
+{sub&&<div style={{fontSize:8,color:C.lgray,marginTop:2}}>{sub}</div>}
+</div>
+);
+const CT=({active,payload,label})=>{
+if(!active||!payload?.length)return null;
+return(<div style={{background:C.navy,border:'1px solid '+C.border,borderRadius:10,padding:'10px 14px'}}>
+<div style={{fontWeight:700,color:'#fff',marginBottom:5}}>Age {label}</div>
+{payload.map((p,i)=><div key={i} style={{fontSize:11,color:p.color,marginBottom:2}}>{p.name}: {fmt(p.value)}</div>)}
+</div>);
+};
+
+const PhaseDetail=({p})=>{
+const ti=p.income.reduce((a,x)=>a+x.v,0);
+const te=p.expenses.reduce((a,x)=>a+x.v,0);
+const ta=p.allocs.reduce((a,x)=>a+x.v,0);
+return(<div className="fi">
+<div style={{background:'linear-gradient(135deg,'+p.color+'22,'+C.card+')',border:'1px solid '+p.color+'55',borderRadius:12,padding:18,marginBottom:14}}>
+<div style={{display:'flex',gap:12,alignItems:'flex-start'}}>
+<span style={{fontSize:28}}>{p.icon}</span>
+<div><div style={{fontWeight:800,color:p.color,fontSize:17,marginBottom:4}}>{p.headline}</div>
+<div style={{color:'#CBD5E1',fontSize:11,lineHeight:1.7}}>{p.goal}</div></div>
+</div></div>
+<div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12,marginBottom:14}}>
+<Card border={p.color+'44'}>
+<div style={{fontWeight:700,color:p.color,marginBottom:8,fontSize:11}}>WHAT TO DO</div>
+{p.what.map((w,i)=>(
+<div key={i} style={{display:'flex',gap:8,padding:'5px 0',borderBottom:'1px solid '+C.border}}>
+<span style={{color:p.color,flexShrink:0,fontSize:10}}>▸</span>
+<span style={{fontSize:11,color:'#CBD5E1',lineHeight:1.5}}>{w}</span>
+</div>
+))}
+</Card>
+<Card border={C.green+'44'}>
+<div style={{fontWeight:700,color:C.green,marginBottom:8,fontSize:11}}>MILESTONES</div>
+{p.milestones.map((m,i)=>(
+<div key={i} style={{display:'flex',gap:8,padding:'5px 0',borderBottom:'1px solid '+C.border}}>
+<span style={{color:C.green,flexShrink:0}}>✓</span>
+<span style={{fontSize:11,color:'#CBD5E1',lineHeight:1.5}}>{m}</span>
+</div>
+))}
+<div style={{marginTop:10,background:C.green+'11',border:'1px solid '+C.green+'33',borderRadius:8,padding:10}}>
+<div style={{fontSize:10,color:C.green,fontWeight:700,marginBottom:3}}>WHAT YOU ACHIEVE</div>
+<div style={{fontSize:11,color:'#CBD5E1',lineHeight:1.5}}>{p.achieve}</div>
+</div>
+</Card>
+</div>
+<Card style={{marginBottom:14}}>
+<div style={{fontWeight:700,color:'#fff',marginBottom:12,fontSize:12}}>MONTHLY BUDGET</div>
+<div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:12}}>
+<div>
+<div style={{fontSize:10,fontWeight:700,color:C.green,marginBottom:7}}>INCOME</div>
+{p.income.map((x,i)=>(
+<div key={i} style={{display:'flex',justifyContent:'space-between',padding:'5px 0',borderBottom:'1px solid '+C.border}}>
+<span style={{fontSize:11,color:C.lgray}}>{x.l}</span>
+<span style={{fontSize:11,fontWeight:700,color:C.green}}>${x.v.toLocaleString()}</span>
+</div>
+))}
+<div style={{display:'flex',justifyContent:'space-between',padding:'7px 0'}}>
+<span style={{fontSize:12,fontWeight:800,color:'#fff'}}>TOTAL</span>
+<span style={{fontSize:13,fontWeight:800,color:C.green}}>${ti.toLocaleString()}</span>
+</div>
+</div>
+<div>
+<div style={{fontSize:10,fontWeight:700,color:C.red,marginBottom:7}}>EXPENSES</div>
+{p.expenses.map((x,i)=>(
+<div key={i} style={{display:'flex',justifyContent:'space-between',padding:'5px 0',borderBottom:'1px solid '+C.border}}>
+<span style={{fontSize:11,color:C.lgray}}>{x.l}</span>
+<span style={{fontSize:11,color:C.lgray}}>${x.v.toLocaleString()}</span>
+</div>
+))}
+<div style={{display:'flex',justifyContent:'space-between',padding:'7px 0'}}>
+<span style={{fontSize:12,fontWeight:800,color:'#fff'}}>TOTAL</span>
+<span style={{fontSize:13,fontWeight:800,color:C.red}}>${te.toLocaleString()}</span>
+</div>
+<div style={{display:'flex',justifyContent:'space-between',padding:'5px 6px',background:C.green+'11',borderRadius:6}}>
+<span style={{fontSize:11,fontWeight:700,color:C.green}}>SURPLUS</span>
+<span style={{fontSize:12,fontWeight:800,color:C.green}}>${(ti-te).toLocaleString()}</span>
+</div>
+</div>
+<div>
+<div style={{fontSize:10,fontWeight:700,color:p.color,marginBottom:7}}>ALLOCATION</div>
+{p.allocs.map((x,i)=>(
+<div key={i} style={{display:'flex',justifyContent:'space-between',padding:'5px 0',borderBottom:'1px solid '+C.border}}>
+<span style={{fontSize:11,color:x.c,fontWeight:600}}>{x.l}</span>
+<span style={{fontSize:11,fontWeight:700,color:x.c}}>${x.v.toLocaleString()}</span>
+</div>
+))}
+<div style={{display:'flex',justifyContent:'space-between',padding:'7px 0'}}>
+<span style={{fontSize:12,fontWeight:800,color:'#fff'}}>TOTAL</span>
+<span style={{fontSize:13,fontWeight:800,color:p.color}}>${ta.toLocaleString()}</span>
+</div>
+</div>
+</div>
+</Card>
+{p.warning&&<div style={{background:'#1a0d00',border:'1px solid '+C.gold+'44',borderRadius:10,padding:12,display:'flex',gap:10}}>
+<span style={{fontSize:16,flexShrink:0}}>⚠️</span>
+<div style={{fontSize:11,color:C.gold,lineHeight:1.6}}>{p.warning}</div>
+</div>}
+</div>);
+};
+
+function App(){
+const [tab,setTab]=useState('overview');
+const [ap,setAp]=useState(0);
+const [age,setAge]=useState(35);
+const [it,setIt]=useState('all');
+
+const cur=DATA.find(d=>d.age===age)||d35;
+
+const Tab=({id,label})=>(
+<button onClick={()=>setTab(id)} style={{
+background:tab===id?C.gold:'transparent',color:tab===id?'#000':C.lgray,
+border:tab===id?'none':'1px solid '+C.border,borderRadius:8,
+padding:'7px 14px',fontSize:11,fontWeight:700,cursor:'pointer',
+fontFamily:'Segoe UI,sans-serif',whiteSpace:'nowrap'
+}}>{label}</button>
+);
+
+return(<div style={{background:C.bg,minHeight:'100vh',paddingBottom:60}}>
+<div style={{background:C.navy,borderBottom:'1px solid '+C.border,padding:'14px 20px 12px'}}>
+<div style={{display:'flex',justifyContent:'space-between',alignItems:'center',flexWrap:'wrap',gap:8,marginBottom:12}}>
+<div>
+<div style={{fontSize:20,fontWeight:800}}><span style={{color:C.gold}}>Retire By 35</span><span style={{color:'#fff'}}> — Complete Financial Dashboard</span></div>
+<div style={{fontSize:11,color:C.gray,marginTop:2}}>Kidus (26) & Partner (30) · Tampa, FL · Built March 2026</div>
+</div>
+<div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+{[{v:fmt(d35.nw),l:'NET WORTH 35',c:C.green},{v:fmt(d40.nw),l:'NET WORTH 40',c:C.gold},{v:fmt(d47.nw),l:'NET WORTH 47',c:C.teal}].map((s,i)=>(
+<div key={i} style={{textAlign:'center',background:C.card,border:'1px solid '+C.border,borderRadius:10,padding:'7px 12px'}}>
+<div style={{fontSize:16,fontWeight:800,color:s.c,fontFamily:'monospace'}}>{s.v}</div>
+<div style={{fontSize:8,color:C.gray}}>{s.l}</div>
+</div>
+))}
+</div>
+</div>
+<div style={{display:'flex',gap:4,flexWrap:'wrap'}}>
+<Tab id="overview" label="🗺 Overview"/>
+<Tab id="phases" label="📋 Phases"/>
+<Tab id="networth" label="💰 Net Worth"/>
+<Tab id="income" label="📈 Income"/>
+<Tab id="portfolio" label="📊 Portfolio"/>
+<Tab id="pe" label="🏛 PE License"/>
+<Tab id="business" label="🏪 Business Plan"/>
+<Tab id="carwash" label="🚗 Car Wash"/>
+<Tab id="her" label="👩 Her Contribution"/>
+<Tab id="timeline" label="📅 Full Timeline"/>
+</div>
+</div>
+
+<div style={{padding:'16px 20px'}}>
+
+{tab==='overview'&&<div className="fi">
+<div style={{display:'flex',gap:10,marginBottom:14,flexWrap:'wrap'}}>
+<Tip color={C.gold} label="RETIREMENT AGE" value="35" sub="Engineering optional"/>
+<Tip color={C.green} label="NET WORTH AT 35" value={fmt(d35.nw)} sub="Nearly $600K"/>
+<Tip color={C.teal} label="NET WORTH AT 40" value={fmt(d40.nw)} sub="Millionaire"/>
+<Tip color={C.purple} label="NET WORTH AT 47" value={fmt(d47.nw)} sub="$2.8M"/>
+<Tip color={C.blue} label="PASSIVE/MO AT 35" value={fmt(d35.tp)} sub="Without working"/>
+<Tip color={C.red} label="PASSIVE/MO AT 47" value={fmt(d47.tp)} sub="Full empire"/>
+</div>
+<Card style={{marginBottom:14}}>
+<div style={{fontWeight:700,color:C.gold,marginBottom:14,fontSize:14}}>Complete Net Worth Journey — Age 26 to 47</div>
+<ResponsiveContainer width="100%" height={280}>
+<AreaChart data={DATA} margin={{top:10,right:20,left:10,bottom:5}}>
+<defs>
+<linearGradient id="nwg" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor={C.green} stopOpacity={0.35}/><stop offset="95%" stopColor={C.green} stopOpacity={0}/></linearGradient>
+</defs>
+<CartesianGrid strokeDasharray="3 3" stroke={C.border}/>
+<XAxis dataKey="age" stroke={C.gray} tick={{fill:C.gray,fontSize:11}}/>
+<YAxis stroke={C.gray} tick={{fill:C.gray,fontSize:10}} tickFormatter={fmt}/>
+<Tooltip content={<CT/>}/>
+<Area type="monotone" dataKey="nw" name="Net Worth" stroke={C.green} fill="url(#nwg)" strokeWidth={2.5}/>
+<Line type="monotone" dataKey="tp" name="Monthly Passive" stroke={C.gold} strokeWidth={2} dot={false} strokeDasharray="5 5"/>
+</AreaChart>
+</ResponsiveContainer>
+</Card>
+<Card>
+<div style={{fontWeight:700,color:C.teal,marginBottom:14,fontSize:14}}>All Income Streams — Stacked</div>
+<ResponsiveContainer width="100%" height={260}>
+<AreaChart data={DATA} margin={{top:10,right:20,left:10,bottom:5}}>
+<defs>
+{[['oa',C.teal],['ob',C.gold],['oc',C.purple],['od',C.blue],['oe',C.green],['of','#F97316']].map(([id,c])=>(
+<linearGradient key={id} id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor={c} stopOpacity={0.4}/><stop offset="95%" stopColor={c} stopOpacity={0}/></linearGradient>
+))}
+</defs>
+<CartesianGrid strokeDasharray="3 3" stroke={C.border}/>
+<XAxis dataKey="age" stroke={C.gray} tick={{fill:C.gray,fontSize:11}}/>
+<YAxis stroke={C.gray} tick={{fill:C.gray,fontSize:10}} tickFormatter={v=>'$'+v/1000+'K'}/>
+<Tooltip content={<CT/>}/><Legend wrapperStyle={{fontSize:10,color:C.lgray}}/>
+<Area type="monotone" dataKey="eng" name="Engineering" stroke={C.teal} fill="url(#oa)" strokeWidth={2} stackId="1"/>
+<Area type="monotone" dataKey="s1" name="Station 1" stroke={C.gold} fill="url(#ob)" strokeWidth={2} stackId="1"/>
+<Area type="monotone" dataKey="s2" name="Station 2" stroke={C.purple} fill="url(#oc)" strokeWidth={2} stackId="1"/>
+<Area type="monotone" dataKey="rei" name="Real Estate" stroke={C.blue} fill="url(#od)" strokeWidth={2} stackId="1"/>
+<Area type="monotone" dataKey="cwi" name="Car Wash" stroke={C.green} fill="url(#oe)" strokeWidth={2} stackId="1"/>
+<Area type="monotone" dataKey="pi" name="Portfolio" stroke="#F97316" fill="url(#of)" strokeWidth={2} stackId="1"/>
+</AreaChart>
+</ResponsiveContainer>
+</Card>
+</div>}
+
+{tab==='phases'&&<div className="fi">
+<div style={{fontWeight:800,fontSize:14,color:'#fff',marginBottom:10}}>Click any phase to see the full plan — what to do, budget, milestones, and goals</div>
+<div style={{display:'flex',gap:6,flexWrap:'wrap',marginBottom:16}}>
+{PHASES.map(p=>(
+<button key={p.id} onClick={()=>setAp(p.id)} style={{
+background:ap===p.id?p.color:C.card,color:ap===p.id?'#000':'#fff',
+border:'1px solid '+(ap===p.id?p.color:C.border),
+borderRadius:10,padding:'10px 14px',cursor:'pointer',
+fontFamily:'Segoe UI,sans-serif',textAlign:'left',
+boxShadow:ap===p.id?'0 0 16px '+p.color+'44':'none',
+transition:'all 0.2s',minWidth:95
+}}>
+<div style={{fontSize:15,marginBottom:3}}>{p.icon}</div>
+<div style={{fontSize:11,fontWeight:800}}>{p.label}</div>
+<div style={{fontSize:9,opacity:0.8}}>{p.sub}</div>
+</button>
+))}
+</div>
+<PhaseDetail p={PHASES[ap]}/>
+</div>}
+
+{tab==='networth'&&<div className="fi">
+<div style={{display:'flex',gap:10,marginBottom:14,flexWrap:'wrap'}}>
+<Tip color={C.green} label="NET WORTH AT 35" value={fmt(d35.nw)}/>
+<Tip color={C.gold} label="NET WORTH AT 40" value={fmt(d40.nw)}/>
+<Tip color={C.teal} label="NET WORTH AT 45" value={fmt(d45.nw)}/>
+<Tip color={C.purple} label="NET WORTH AT 47" value={fmt(d47.nw)}/>
+</div>
+<Card style={{marginBottom:14}}>
+<div style={{fontWeight:700,color:'#fff',marginBottom:10}}>Explore by Age</div>
+<div style={{display:'flex',gap:5,flexWrap:'wrap',marginBottom:14}}>
+{DATA.filter(d=>d.age%2===0||[35,40,45,47].includes(d.age)).map(d=>(
+<button key={d.age} onClick={()=>setAge(d.age)} style={{
+background:age===d.age?C.green:'transparent',color:age===d.age?'#000':C.lgray,
+border:'1px solid '+(age===d.age?C.green:C.border),
+borderRadius:7,padding:'4px 10px',fontSize:11,fontWeight:700,cursor:'pointer',fontFamily:'Segoe UI,sans-serif'
+}}>Age {d.age}</button>
+))}
+</div>
+<div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:8}}>
+{[{l:'Total Net Worth',v:cur.nw,c:C.green},{l:'Portfolio',v:cur.portfolio,c:C.blue},
+{l:'Station 1 Equity',v:cur.se,c:C.gold},{l:'Station 2 Equity',v:cur.s2e,c:C.purple},
+{l:'Real Estate',v:cur.re,c:C.teal},{l:'Car Wash',v:cur.cw,c:C.green},
+{l:'Monthly Passive',v:cur.tp,c:C.green},{l:'Annual Passive',v:cur.tp*12,c:C.gold}
+].map((s,i)=>(
+<div key={i} style={{background:C.card2,borderRadius:8,padding:'10px 12px',borderTop:'2px solid '+s.c}}>
+<div style={{fontSize:15,fontWeight:800,color:s.c,fontFamily:'monospace'}}>{fmt(s.v)}</div>
+<div style={{fontSize:9,color:C.gray,marginTop:2,fontWeight:600}}>{s.l}</div>
+</div>
+))}
+</div>
+</Card>
+<Card style={{marginBottom:14}}>
+<div style={{fontWeight:700,color:C.green,marginBottom:14,fontSize:14}}>Net Worth Growth</div>
+<ResponsiveContainer width="100%" height={250}>
+<AreaChart data={DATA} margin={{top:10,right:20,left:10,bottom:5}}>
+<defs><linearGradient id="nwg2" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor={C.green} stopOpacity={0.35}/><stop offset="95%" stopColor={C.green} stopOpacity={0}/></linearGradient></defs>
+<CartesianGrid strokeDasharray="3 3" stroke={C.border}/>
+<XAxis dataKey="age" stroke={C.gray} tick={{fill:C.gray,fontSize:11}}/>
+<YAxis stroke={C.gray} tick={{fill:C.gray,fontSize:10}} tickFormatter={fmt}/>
+<Tooltip content={<CT/>}/>
+<Area type="monotone" dataKey="nw" name="Net Worth" stroke={C.green} fill="url(#nwg2)" strokeWidth={2.5}/>
+</AreaChart>
+</ResponsiveContainer>
+</Card>
+<Card style={{marginBottom:14}}>
+<div style={{fontWeight:700,color:C.teal,marginBottom:14,fontSize:14}}>Components Stacked</div>
+<ResponsiveContainer width="100%" height={240}>
+<BarChart data={DATA} margin={{top:10,right:20,left:10,bottom:5}}>
+<CartesianGrid strokeDasharray="3 3" stroke={C.border}/>
+<XAxis dataKey="age" stroke={C.gray} tick={{fill:C.gray,fontSize:11}}/>
+<YAxis stroke={C.gray} tick={{fill:C.gray,fontSize:10}} tickFormatter={fmt}/>
+<Tooltip content={<CT/>}/><Legend wrapperStyle={{fontSize:10,color:C.lgray}}/>
+<Bar dataKey="portfolio" name="Portfolio" stackId="a" fill={C.blue}/>
+<Bar dataKey="se" name="Station 1" stackId="a" fill={C.gold}/>
+<Bar dataKey="s2e" name="Station 2" stackId="a" fill={C.purple}/>
+<Bar dataKey="re" name="Real Estate" stackId="a" fill={C.teal}/>
+<Bar dataKey="cw" name="Car Wash" stackId="a" fill={C.green} radius={[4,4,0,0]}/>
+</BarChart>
+</ResponsiveContainer>
+</Card>
+<div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:14}}>
+{[35,40].map(a=>{
+const d=DATA.find(x=>x.age===a);
+const pie=[{n:'Portfolio',v:d.portfolio,c:C.blue},{n:'Station 1',v:d.se,c:C.gold},{n:'Station 2',v:d.s2e,c:C.purple},{n:'Real Estate',v:d.re,c:C.teal},{n:'Car Wash',v:d.cw,c:C.green}].filter(x=>x.v>0);
+return(<Card key={a}>
+<div style={{fontWeight:700,color:C.gold,marginBottom:4,fontSize:13}}>Age {a} — {fmt(d.nw)}</div>
+<ResponsiveContainer width="100%" height={180}>
+<PieChart><Pie data={pie} cx="50%" cy="50%" innerRadius={40} outerRadius={68} paddingAngle={3} dataKey="v" nameKey="n">
+{pie.map((e,i)=><Cell key={i} fill={e.c}/>)}
+</Pie><Tooltip formatter={v=>'$'+v.toLocaleString()}/><Legend wrapperStyle={{fontSize:9,color:C.lgray}}/></PieChart>
+</ResponsiveContainer>
+</Card>);
+})}
+</div>
+</div>}
+
+{tab==='income'&&<div className="fi">
+<div style={{display:'flex',gap:6,flexWrap:'wrap',marginBottom:14}}>
+{[{id:'all',l:'All'},{id:'eng',l:'Engineering'},{id:'s1',l:'Station 1'},{id:'s2',l:'Station 2'},{id:'rei',l:'Real Estate'},{id:'cwi',l:'Car Wash'},{id:'pi',l:'Portfolio'}].map(t=>(
+<button key={t.id} onClick={()=>setIt(t.id)} style={{
+background:it===t.id?C.teal:'transparent',color:it===t.id?'#000':C.lgray,
+border:'1px solid '+(it===t.id?C.teal:C.border),borderRadius:8,
+padding:'6px 12px',fontSize:11,fontWeight:700,cursor:'pointer',fontFamily:'Segoe UI,sans-serif'
+}}>{t.l}</button>
+))}
+</div>
+<div style={{display:'flex',gap:10,marginBottom:14,flexWrap:'wrap'}}>
+<Tip color={C.green} label="PASSIVE AT 35/MO" value={fmt(d35.tp)}/>
+<Tip color={C.gold} label="PASSIVE AT 40/MO" value={fmt(d40.tp)}/>
+<Tip color={C.teal} label="PASSIVE AT 45/MO" value={fmt(d45.tp)}/>
+<Tip color={C.purple} label="TOTAL AT 47/MO" value={fmt(d47.ti)}/>
+</div>
+<Card style={{marginBottom:14}}>
+<div style={{fontWeight:700,color:C.teal,marginBottom:14,fontSize:14}}>
+{it==='all'?'All Income Streams':it==='eng'?'Engineering Salary':it==='s1'?'Gas Station 1':it==='s2'?'Gas Station 2':it==='rei'?'Real Estate':it==='cwi'?'Car Wash':'Portfolio Income'} — Monthly
+</div>
+<ResponsiveContainer width="100%" height={270}>
+{it==='all'?
+<AreaChart data={DATA} margin={{top:10,right:20,left:10,bottom:5}}>
+<defs>
+{[['ia',C.teal],['ib',C.gold],['ic',C.purple],['id',C.blue],['ie',C.green],['ig','#F97316']].map(([i,c])=>(
+<linearGradient key={i} id={i} x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor={c} stopOpacity={0.4}/><stop offset="95%" stopColor={c} stopOpacity={0}/></linearGradient>
+))}
+</defs>
+<CartesianGrid strokeDasharray="3 3" stroke={C.border}/>
+<XAxis dataKey="age" stroke={C.gray} tick={{fill:C.gray,fontSize:11}}/>
+<YAxis stroke={C.gray} tick={{fill:C.gray,fontSize:10}} tickFormatter={v=>'$'+v/1000+'K'}/>
+<Tooltip content={<CT/>}/><Legend wrapperStyle={{fontSize:10,color:C.lgray}}/>
+<Area type="monotone" dataKey="eng" name="Engineering" stroke={C.teal} fill="url(#ia)" strokeWidth={2} stackId="1"/>
+<Area type="monotone" dataKey="s1" name="Station 1" stroke={C.gold} fill="url(#ib)" strokeWidth={2} stackId="1"/>
+<Area type="monotone" dataKey="s2" name="Station 2" stroke={C.purple} fill="url(#ic)" strokeWidth={2} stackId="1"/>
+<Area type="monotone" dataKey="rei" name="Real Estate" stroke={C.blue} fill="url(#id)" strokeWidth={2} stackId="1"/>
+<Area type="monotone" dataKey="cwi" name="Car Wash" stroke={C.green} fill="url(#ie)" strokeWidth={2} stackId="1"/>
+<Area type="monotone" dataKey="pi" name="Portfolio" stroke="#F97316" fill="url(#ig)" strokeWidth={2} stackId="1"/>
+</AreaChart>:
+<AreaChart data={DATA} margin={{top:10,right:20,left:10,bottom:5}}>
+<defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1">
+<stop offset="5%" stopColor={it==='eng'?C.teal:it==='s1'?C.gold:it==='s2'?C.purple:it==='rei'?C.blue:it==='cwi'?C.green:'#F97316'} stopOpacity={0.4}/>
+<stop offset="95%" stopColor="#000" stopOpacity={0}/></linearGradient></defs>
+<CartesianGrid strokeDasharray="3 3" stroke={C.border}/>
+<XAxis dataKey="age" stroke={C.gray} tick={{fill:C.gray,fontSize:11}}/>
+<YAxis stroke={C.gray} tick={{fill:C.gray,fontSize:10}} tickFormatter={v=>'$'+v.toLocaleString()}/>
+<Tooltip content={<CT/>}/>
+<Area type="monotone" dataKey={it}
+name={it==='eng'?'Engineering':it==='s1'?'Station 1':it==='s2'?'Station 2':it==='rei'?'Real Estate':it==='cwi'?'Car Wash':'Portfolio'}
+stroke={it==='eng'?C.teal:it==='s1'?C.gold:it==='s2'?C.purple:it==='rei'?C.blue:it==='cwi'?C.green:'#F97316'}
+fill="url(#sg)" strokeWidth={2.5}/>
+</AreaChart>}
+</ResponsiveContainer>
+</Card>
+<Card>
+<div style={{fontWeight:700,color:'#fff',marginBottom:10,fontSize:13}}>Year-by-Year Income Table</div>
+<div style={{overflowX:'auto'}}>
+<table>
+<thead><tr style={{background:C.card2}}>
+{['Age','Engineering','Station 1','Station 2','Real Estate','Car Wash','Portfolio','Total Passive','Total Income'].map(h=>(
+<th key={h} style={{padding:'7px 8px',textAlign:'right',color:C.gold,fontWeight:700,borderBottom:'2px solid '+C.gold,fontSize:10,whiteSpace:'nowrap'}}>{h}</th>
+))}
+</tr></thead>
+<tbody>
+{DATA.map((d,i)=>(
+<tr key={d.age} style={{background:i%2===0?C.card:C.card2,borderLeft:[35,40,47].includes(d.age)?'3px solid '+(d.age===35?C.gold:d.age===40?C.teal:C.purple):'none'}}>
+<td style={{padding:'5px 8px',fontWeight:[35,40,47].includes(d.age)?800:400,color:d.age===35?C.gold:d.age===40?C.teal:d.age===47?C.purple:'#fff',textAlign:'right',fontSize:11}}>{d.age}</td>
+<td style={{padding:'5px 8px',color:C.teal,textAlign:'right',fontSize:11}}>{fmt(d.eng)}</td>
+<td style={{padding:'5px 8px',color:d.s1>0?C.gold:C.gray,textAlign:'right',fontSize:11}}>{d.s1>0?fmt(d.s1):'—'}</td>
+<td style={{padding:'5px 8px',color:d.s2>0?C.purple:C.gray,textAlign:'right',fontSize:11}}>{d.s2>0?fmt(d.s2):'—'}</td>
+<td style={{padding:'5px 8px',color:d.rei>0?C.blue:C.gray,textAlign:'right',fontSize:11}}>{d.rei>0?fmt(d.rei):'—'}</td>
+<td style={{padding:'5px 8px',color:d.cwi>0?C.green:C.gray,textAlign:'right',fontSize:11}}>{d.cwi>0?fmt(d.cwi):'—'}</td>
+<td style={{padding:'5px 8px',color:d.pi>0?'#F97316':C.gray,textAlign:'right',fontSize:11}}>{d.pi>0?fmt(d.pi):'—'}</td>
+<td style={{padding:'5px 8px',color:C.green,fontWeight:700,textAlign:'right',fontSize:11}}>{fmt(d.tp)}</td>
+<td style={{padding:'5px 8px',color:'#fff',fontWeight:700,textAlign:'right',fontSize:11}}>{fmt(d.ti)}</td>
+</tr>
+))}
+</tbody>
+</table>
+</div>
+</Card>
+</div>}
+
+{tab==='portfolio'&&<div className="fi">
+<div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12,marginBottom:14}}>
+{[{t:'Roth IRA',c:C.purple,txt:'After-tax money. Grows completely tax-free. Contributions withdrawn anytime — no penalty. Gains locked until 59½. $7,000/year limit per person. Your locked retirement safety net.'},
+{t:'Brokerage (VOO/QQQ)',c:C.blue,txt:'Regular investment account. No restrictions. Sell and access cash any day any time. Pay capital gains tax only when you sell and only on the profit. Your accessible wealth.'},
+{t:'What is VOO?',c:C.teal,txt:'You own a tiny piece of every major US company simultaneously — Apple, Microsoft, Amazon, Google, 500 companies. When the US economy grows your money grows. Averages 8-10% per year over any 10-year period. You own everything not individual stocks.'},
+{t:'The 4% Rule',c:C.green,txt:'Take out 4% of your portfolio per year and your money never runs out. The remaining 4-6% growth replaces what you took. At $270K portfolio: 4% = $10,800/year = $900/month forever without touching the principal.'},
+].map(item=>(
+<Card key={item.t} border={item.c+'44'}>
+<div style={{fontWeight:700,color:item.c,marginBottom:6,fontSize:12}}>{item.t}</div>
+<div style={{fontSize:11,color:C.lgray,lineHeight:1.7}}>{item.txt}</div>
+</Card>
+))}
+</div>
+<div style={{display:'flex',gap:10,marginBottom:14,flexWrap:'wrap'}}>
+<Tip color={C.blue} label="PORTFOLIO AT 35" value={fmt(d35.portfolio)}/>
+<Tip color={C.teal} label="PORTFOLIO AT 40" value={fmt(d40.portfolio)}/>
+<Tip color={C.green} label="PORTFOLIO AT 45" value={fmt(d45.portfolio)}/>
+<Tip color={C.purple} label="PORTFOLIO AT 47" value={fmt(d47.portfolio)}/>
+</div>
+<Card style={{marginBottom:14}}>
+<div style={{fontWeight:700,color:C.blue,marginBottom:14,fontSize:14}}>Portfolio Growth — Compounding From Age 26</div>
+<ResponsiveContainer width="100%" height={260}>
+<AreaChart data={DATA} margin={{top:10,right:20,left:10,bottom:5}}>
+<defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor={C.blue} stopOpacity={0.4}/><stop offset="95%" stopColor={C.blue} stopOpacity={0}/></linearGradient></defs>
+<CartesianGrid strokeDasharray="3 3" stroke={C.border}/>
+<XAxis dataKey="age" stroke={C.gray} tick={{fill:C.gray,fontSize:11}}/>
+<YAxis stroke={C.gray} tick={{fill:C.gray,fontSize:10}} tickFormatter={fmt}/>
+<Tooltip content={<CT/>}/>
+<Area type="monotone" dataKey="portfolio" name="Portfolio Value" stroke={C.blue} fill="url(#pg)" strokeWidth={2.5}/>
+</AreaChart>
+</ResponsiveContainer>
+</Card>
+<Card>
+<div style={{fontWeight:700,color:'#fff',marginBottom:10,fontSize:13}}>Portfolio Milestones + Annual Passive Income</div>
+{DATA.filter(d=>[26,28,30,32,35,37,40,42,45,47].includes(d.age)).map(d=>(
+<div key={d.age} style={{display:'flex',alignItems:'center',gap:12,padding:'7px 0',borderBottom:'1px solid '+C.border}}>
+<span style={{fontSize:11,color:C.lgray,minWidth:45}}>Age {d.age}</span>
+<div style={{flex:1,background:C.border,borderRadius:4,height:8,overflow:'hidden'}}>
+<div style={{background:C.blue,height:8,borderRadius:4,width:Math.min(100,d.portfolio/12000)+'%'}}/>
+</div>
+<span style={{fontSize:12,fontWeight:800,color:C.blue,fontFamily:'monospace',minWidth:58,textAlign:'right'}}>{fmt(d.portfolio)}</span>
+<span style={{fontSize:10,color:C.green,minWidth:80,textAlign:'right'}}>{d.pi>0?'+'+fmt(d.pi*12)+'/yr':'accumulating'}</span>
+</div>
+))}
+</Card>
+</div>}
+
+{tab==='pe'&&<div className="fi">
+<div style={{background:'linear-gradient(135deg,'+C.teal+'22,'+C.card+')',border:'1px solid '+C.teal+'55',borderRadius:12,padding:20,marginBottom:16}}>
+<div style={{fontSize:18,fontWeight:800,color:C.teal,marginBottom:6}}>The PE License — Your Most Important Professional Milestone</div>
+<div style={{fontSize:12,color:'#CBD5E1',lineHeight:1.8}}>The FE exam you passed was Step 1. The PE — Professional Engineer license — is Step 2. It is the license that lets you legally sign and seal engineering drawings. Without it you always work under someone else. With it you are the someone else. It changes your salary, your business costs, and your entire development capability.</div>
+</div>
+<div style={{display:'flex',gap:10,marginBottom:14,flexWrap:'wrap'}}>
+<Tip color={C.teal} label="START ENGINEERING JOB" value="Age 26" sub="Clock starts day one"/>
+<Tip color={C.gold} label="4 YEARS EXPERIENCE" value="Age 30" sub="PE exam eligible"/>
+<Tip color={C.green} label="PE LICENSE" value="Age 30" sub="+$15-25K salary"/>
+<Tip color={C.purple} label="CONSULTING INCOME" value="Age 30+" sub="$50-75K/yr extra"/>
+</div>
+<div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12,marginBottom:14}}>
+{[
+{t:'What PE Unlocks — Salary',c:C.gold,items:['EIT salary: $70-75K','PE license: immediate $15-25K raise','PE salary at FDOT: $90-95K overnight','PE salary at private firm: $95-110K','Senior PE by age 35: $110-130K']},
+{t:'What PE Unlocks — Business',c:C.green,items:['Stamp your own gas station site civil drawings — saves $40-80K','Stamp structural drawings (if structural PE) — saves $60-100K','Develop car wash from scratch — saves $250-350K in soft costs','Personal PE consulting — $100-150/hour, $50-75K/year extra','Surfside inspection work — massive demand, $3,000-8,000 per building']},
+{t:'The FDOT Advantage',c:C.teal,items:['Rotational program designed to produce PE-eligible engineers','8 phases covering all transportation disciplines','4 years = definitively qualifies for PE experience requirement','FDOT may pay for exam prep and fees','Automatic pay increase the moment you pass','Known pathway the Florida Board recognizes']},
+{t:'The PE Exam',c:C.purple,items:['Open book exam — navigation speed beats memorization','Civil PE with Transportation depth at FDOT','Morning: 40 breadth questions across all civil disciplines','Afternoon: 40 depth questions in your specialty','Offered April and October each year','Study 3-6 months starting year 3.5 of engineering']},
+].map(item=>(
+<Card key={item.t} border={item.c+'44'}>
+<div style={{fontWeight:700,color:item.c,marginBottom:8,fontSize:12}}>{item.t}</div>
+{item.items.map((x,i)=>(
+<div key={i} style={{display:'flex',gap:8,padding:'4px 0',borderBottom:'1px solid '+C.border}}>
+<span style={{color:item.c,flexShrink:0,fontSize:10}}>▸</span>
+<span style={{fontSize:11,color:'#CBD5E1',lineHeight:1.5}}>{x}</span>
+</div>
+))}
+</Card>
+))}
+</div>
+<Card style={{marginBottom:14}}>
+<div style={{fontWeight:700,color:'#fff',marginBottom:12,fontSize:13}}>PE License Timeline</div>
+{[
+{age:'26',event:'Start engineering job at FDOT',detail:'Clock starts day one. Document every project, every PE supervisor, every responsibility.',color:C.teal},
+{age:'27',event:'Year 1 complete — 25% of experience requirement',detail:'Keep experience log monthly. 15 minutes per month. Date, project, role, supervising PE name and license number.',color:C.teal},
+{age:'28',event:'Year 2 complete — 50% of experience requirement',detail:'Start buying PE exam reference books. Get familiar with the layout — not to study yet, just to know where things are.',color:C.gold},
+{age:'29',event:'Year 3 complete — 75% of experience requirement',detail:'Begin active PE study preparation. 6 months out. Choose a prep course — PPI2Pass or School of PE are top rated.',color:C.gold},
+{age:'30',event:'SIT FOR PE EXAM — Pass it. Licensed PE.',detail:'Apply immediately after passing. Automatic salary increase at FDOT. Begin outside consulting with proper secondary employment disclosure.',color:C.green},
+{age:'30+',event:'Consulting income begins',detail:'Structural inspections for Surfside compliance. Residential structural reviews. Small commercial projects. $100-150/hour. $50-75K/year extra on top of salary.',color:C.green},
+{age:'35',event:'PE with 9 years experience',detail:'Senior PE commanding $110-130K. SBA lenders treat you as exceptional borrower. Car wash development costs $250-350K less than any non-engineer developer.',color:C.purple},
+].map((item,i)=>(
+<div key={i} style={{display:'flex',gap:12,padding:'10px 0',borderBottom:'1px solid '+C.border}}>
+<div style={{minWidth:40,textAlign:'center'}}>
+<div style={{fontSize:12,fontWeight:800,color:item.color}}>{item.age}</div>
+</div>
+<div style={{flex:1}}>
+<div style={{fontSize:12,fontWeight:700,color:'#fff',marginBottom:3}}>{item.event}</div>
+<div style={{fontSize:11,color:C.lgray,lineHeight:1.5}}>{item.detail}</div>
+</div>
+</div>
+))}
+</Card>
+<div style={{background:'#1a0d00',border:'1px solid '+C.gold+'44',borderRadius:12,padding:16}}>
+<div style={{fontWeight:800,color:C.gold,fontSize:13,marginBottom:8}}>The One Thing To Remember About PE</div>
+<div style={{fontSize:12,color:'#CBD5E1',lineHeight:1.8}}>The clock starts the day you accept your first engineering offer. Every day before that offer is a day the clock is not running. Four years of qualifying experience is a fixed cost paid with time. You cannot shortcut it. You cannot buy it. You can only accumulate it one day at a time. This is why getting the job now is the most urgent thing in the entire plan.</div>
+</div>
+</div>}
+
+{tab==='business'&&<div className="fi">
+<div style={{background:'linear-gradient(135deg,'+C.gold+'22,'+C.card+')',border:'1px solid '+C.gold+'55',borderRadius:12,padding:20,marginBottom:16}}>
+<div style={{fontSize:18,fontWeight:800,color:C.gold,marginBottom:6}}>The Destination Station — The Full Vision</div>
+<div style={{fontSize:12,color:'#CBD5E1',lineHeight:1.8}}>A corner property combining express tunnel car wash, full-service gas station with fuel rewards, fresh deli with seating, express detailing while you wait, and an integrated loyalty program. One card. One account. Every service. You designed this concept yourself. The industry data validates every component.</div>
+</div>
+<div style={{display:'flex',gap:10,marginBottom:14,flexWrap:'wrap'}}>
+<Tip color={C.gold} label="CAR WASH REVENUE/MO" value="$88K" sub="Memberships + retail"/>
+<Tip color={C.teal} label="FUEL MARGIN/MO" value="$15K" sub="150K gallons"/>
+<Tip color={C.green} label="DELI REVENUE/MO" value="$27K" sub="Captive audience"/>
+<Tip color={C.purple} label="DETAILING/MO" value="$36K" sub="While they wait"/>
+<Tip color={C.blue} label="TOTAL NET PROFIT/MO" value="$115K" sub="One location"/>
+<Tip color={C.red} label="ANNUAL NET PROFIT" value="$1.38M" sub="One corner"/>
+</div>
+<div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12,marginBottom:14}}>
+{[
+{t:'Revenue Stream 1 — Car Wash Memberships',c:C.teal,items:['2,000 members at $38/month = $76,000','Retail washes $12,000/month','Total wash revenue: $88,000/month','Membership = predictable recurring revenue','Unlike traditional retail — rain or shine you collect']},
+{t:'Revenue Stream 2 — Deli with Seating',c:C.gold,items:['Customer has 8-12 min while car is washed','Captive audience with nothing to do = revenue','40% of 300 daily customers buy food','Average ticket $7.50 = $900/day = $27,000/month','Gross margin 65% = $17,550/month net']},
+{t:'Revenue Stream 3 — Express Detailing',c:C.purple,items:['Premium upsell while car is being washed','20% of customers add $20 basic interior service','60 customers x $20 = $1,200/day = $36,000/month','2 dedicated detailers cost $70-80K/year','Net detailing profit: $350,000+/year']},
+{t:'Revenue Stream 4 — Fuel + Loyalty',c:C.green,items:['150,000 gallons/month at $0.10 margin = $15,000','Fuel rewards: 5¢/gallon per wash, 10¢ for 4+ washes/month','Loyalty card: points on every purchase across all services','Customer data: what they buy, when, how often','Direct SMS marketing to 10,000+ member database']},
+].map(item=>(
+<Card key={item.t} border={item.c+'44'}>
+<div style={{fontWeight:700,color:item.c,marginBottom:8,fontSize:12}}>{item.t}</div>
+{item.items.map((x,i)=>(
+<div key={i} style={{display:'flex',gap:8,padding:'4px 0',borderBottom:'1px solid '+C.border}}>
+<span style={{color:item.c,flexShrink:0,fontSize:10}}>▸</span>
+<span style={{fontSize:11,color:'#CBD5E1',lineHeight:1.5}}>{x}</span>
+</div>
+))}
+</Card>
+))}
+</div>
+<Card style={{marginBottom:14}}>
+<div style={{fontWeight:700,color:'#fff',marginBottom:12,fontSize:13}}>Full P&L — Destination Station</div>
+<div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16}}>
+<div>
+<div style={{fontSize:10,fontWeight:700,color:C.green,marginBottom:8}}>MONTHLY REVENUE</div>
+{[['Car wash memberships (2,000 x $38)',76000],['Retail washes',12000],['Fuel margin (150K gallons)',15000],['Inside store sales',45000],['Deli food service',27000],['Express detailing',36000]].map(([l,v],i)=>(
+<div key={i} style={{display:'flex',justifyContent:'space-between',padding:'5px 0',borderBottom:'1px solid '+C.border}}>
+<span style={{fontSize:11,color:C.lgray}}>{l}</span>
+<span style={{fontSize:11,fontWeight:700,color:C.green}}>${v.toLocaleString()}</span>
+</div>
+))}
+<div style={{display:'flex',justifyContent:'space-between',padding:'7px 0',marginTop:4,background:C.green+'11',borderRadius:6,paddingLeft:6}}>
+<span style={{fontSize:12,fontWeight:800,color:'#fff'}}>TOTAL REVENUE</span>
+<span style={{fontSize:13,fontWeight:800,color:C.green}}>$211,000</span>
+</div>
+</div>
+<div>
+<div style={{fontSize:10,fontWeight:700,color:C.red,marginBottom:8}}>MONTHLY EXPENSES</div>
+{[['Store COGS (65% margin)',16000],['Food COGS (35% margin)',10000],['Labor (8-10 employees)',35000],['Utilities',8000],['Equipment maintenance',4000],['Debt service (SBA loan)',15000],['Marketing',3000],['Insurance + misc',5000]].map(([l,v],i)=>(
+<div key={i} style={{display:'flex',justifyContent:'space-between',padding:'5px 0',borderBottom:'1px solid '+C.border}}>
+<span style={{fontSize:11,color:C.lgray}}>{l}</span>
+<span style={{fontSize:11,color:C.lgray}}>${v.toLocaleString()}</span>
+</div>
+))}
+<div style={{display:'flex',justifyContent:'space-between',padding:'7px 0',background:C.gold+'11',borderRadius:6,paddingLeft:6,marginTop:4}}>
+<span style={{fontSize:12,fontWeight:800,color:'#fff'}}>NET PROFIT/MO</span>
+<span style={{fontSize:14,fontWeight:800,color:C.gold}}>$115,000</span>
+</div>
+</div>
+</div>
+</Card>
+<Card style={{marginBottom:14}}>
+<div style={{fontWeight:700,color:C.teal,marginBottom:10,fontSize:13}}>The Loyalty Program — Your Competitive Moat</div>
+<div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10}}>
+{[
+{t:'Data Collection',c:C.teal,txt:'Every swipe captures what they bought, when, how often, average spend. After 5 years you have 10,000 customers with full behavioral profiles. Competitors starting from zero cannot buy this.'},
+{t:'Direct Marketing',c:C.gold,txt:'Text lapsed members — "We miss you. Double points this week." Costs almost nothing. Brings back 100 members who each spend $35 = $3,500 from one text message.'},
+{t:'Churn Prevention',c:C.purple,txt:'Identify members becoming less active before they cancel. Intervene with targeted offer. Retention rate goes up. Monthly recurring revenue stabilizes.'},
+{t:'Upsell Triggers',c:C.green,txt:'Auto-offer basic members premium upgrade at 6 months. Converting 10% of 2,000 members at +$15/month = $30,000/month in incremental revenue from automation.'},
+].map(item=>(
+<div key={item.t} style={{background:C.card2,borderRadius:10,padding:12,borderLeft:'3px solid '+item.c}}>
+<div style={{fontWeight:700,color:item.c,fontSize:11,marginBottom:4}}>{item.t}</div>
+<div style={{fontSize:10,color:C.lgray,lineHeight:1.6}}>{item.txt}</div>
+</div>
+))}
+</div>
+</Card>
+<div style={{background:'#0d1a0d',border:'1px solid '+C.green+'33',borderRadius:12,padding:16}}>
+<div style={{fontWeight:800,color:C.green,fontSize:13,marginBottom:8}}>Timeline — When You Build This</div>
+<div style={{fontSize:12,color:'#CBD5E1',lineHeight:2}}>
+This is not age 30. This is not age 35. This is age 43-47 when everything else is running — two stations, quadplex, car wash, PE license for 13+ years, deep Tampa market knowledge, strong SBA history, and engineering expertise saving $300,000+ in development costs. By that time nobody in Tampa can build this concept cheaper, faster, or smarter than you.
+</div>
+</div>
+</div>}
+
+{tab==='carwash'&&<div className="fi">
+<div style={{background:'linear-gradient(135deg,'+C.green+'22,'+C.card+')',border:'1px solid '+C.green+'55',borderRadius:12,padding:20,marginBottom:16}}>
+<div style={{fontSize:18,fontWeight:800,color:C.green,marginBottom:6}}>The Car Wash — More Profitable Than a Second Gas Station</div>
+<div style={{fontSize:12,color:'#CBD5E1',lineHeight:1.8}}>A well-run express tunnel car wash with membership model can generate $400,000-500,000/year net profit — 2-3x what a gas station generates. Your PE license reduces development costs by $250-350K. Tampa is one of the best car wash markets in America. This is the move that takes you from millionaire to genuinely wealthy.</div>
+</div>
+<div style={{display:'flex',gap:10,marginBottom:14,flexWrap:'wrap'}}>
+<Tip color={C.green} label="MEMBERSHIP REVENUE/MO" value="$76K" sub="2,000 members x $38"/>
+<Tip color={C.teal} label="ANNUAL NET PROFIT" value="$400-500K" sub="One tunnel wash"/>
+<Tip color={C.gold} label="YOUR COST ADVANTAGE" value="$250-350K" sub="PE saves in soft costs"/>
+<Tip color={C.purple} label="DEVELOPMENT AGE" value="41-43" sub="After two stations"/>
+</div>
+<div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12,marginBottom:14}}>
+{[
+{t:'Why Car Wash vs Station 3',c:C.green,items:['Station 3 net profit: $150-200K/year','Car wash net profit: $400-500K/year','Car wash = 2-3x the return on same capital','Membership model = predictable recurring revenue','Rain or shine — Tampa year-round demand']},
+{t:'Your PE Advantage',c:C.gold,items:['Civil site engineering $80-120K — you do this','Structural design $60-100K — you do this','Construction oversight $50-80K — you manage this','Permitting coordination $30-50K — you do this','Total saved: $220-350K on every development']},
+{t:'Tampa Market Advantages',c:C.teal,items:['Florida sun and dust = constant wash demand','Year-round operation — no winter slowdown','Tampa driving city — almost every adult has a car','One of fastest growing metros in America','Express tunnel model still expanding here']},
+{t:'The Membership Model',c:C.purple,items:['Customer pays $35-50/month regardless of visits','You collect on January 1st before serving anyone','Not dependent on weather or seasons','2,000 members = $70,000/month before doors open','Netflix model applied to car washing']},
+].map(item=>(
+<Card key={item.t} border={item.c+'44'}>
+<div style={{fontWeight:700,color:item.c,marginBottom:8,fontSize:12}}>{item.t}</div>
+{item.items.map((x,i)=>(
+<div key={i} style={{display:'flex',gap:8,padding:'4px 0',borderBottom:'1px solid '+C.border}}>
+<span style={{color:item.c,flexShrink:0,fontSize:10}}>▸</span>
+<span style={{fontSize:11,color:'#CBD5E1',lineHeight:1.5}}>{x}</span>
+</div>
+))}
+</Card>
+))}
+</div>
+<Card style={{marginBottom:14}}>
+<div style={{fontWeight:700,color:'#fff',marginBottom:12,fontSize:13}}>Car Wash P&L — Express Tunnel with Membership</div>
+<div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16}}>
+<div>
+<div style={{fontSize:10,fontWeight:700,color:C.green,marginBottom:8}}>MONTHLY REVENUE</div>
+{[['Memberships (2,000 x $38)',76000],['Retail washes',12000],['Vending/extras',3000]].map(([l,v],i)=>(
+<div key={i} style={{display:'flex',justifyContent:'space-between',padding:'5px 0',borderBottom:'1px solid '+C.border}}>
+<span style={{fontSize:11,color:C.lgray}}>{l}</span>
+<span style={{fontSize:11,fontWeight:700,color:C.green}}>${v.toLocaleString()}</span>
+</div>
+))}
+<div style={{display:'flex',justifyContent:'space-between',padding:'7px 0',background:C.green+'11',borderRadius:6,paddingLeft:6,marginTop:4}}>
+<span style={{fontSize:12,fontWeight:800,color:'#fff'}}>TOTAL</span>
+<span style={{fontSize:13,fontWeight:800,color:C.green}}>$91,000</span>
+</div>
+</div>
+<div>
+<div style={{fontSize:10,fontWeight:700,color:C.red,marginBottom:8}}>MONTHLY EXPENSES</div>
+{[['Labor (3-4 employees)',14000],['Utilities',5000],['Chemical supplies',4000],['Equipment maintenance',2500],['Debt service (SBA)',10000],['Insurance + misc',4000]].map(([l,v],i)=>(
+<div key={i} style={{display:'flex',justifyContent:'space-between',padding:'5px 0',borderBottom:'1px solid '+C.border}}>
+<span style={{fontSize:11,color:C.lgray}}>{l}</span>
+<span style={{fontSize:11,color:C.lgray}}>${v.toLocaleString()}</span>
+</div>
+))}
+<div style={{display:'flex',justifyContent:'space-between',padding:'7px 0',background:C.gold+'11',borderRadius:6,paddingLeft:6,marginTop:4}}>
+<span style={{fontSize:12,fontWeight:800,color:'#fff'}}>NET PROFIT/MO</span>
+<span style={{fontSize:14,fontWeight:800,color:C.gold}}>$51,500</span>
+</div>
+</div>
+</div>
+</Card>
+<Card style={{marginBottom:14}}>
+<div style={{fontWeight:700,color:C.teal,marginBottom:10,fontSize:13}}>Car Wash Income Growth in Plan</div>
+<ResponsiveContainer width="100%" height={220}>
+<AreaChart data={DATA.filter(d=>d.age>=40)} margin={{top:10,right:20,left:10,bottom:5}}>
+<defs><linearGradient id="cwg" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor={C.green} stopOpacity={0.4}/><stop offset="95%" stopColor={C.green} stopOpacity={0}/></linearGradient></defs>
+<CartesianGrid strokeDasharray="3 3" stroke={C.border}/>
+<XAxis dataKey="age" stroke={C.gray} tick={{fill:C.gray,fontSize:11}}/>
+<YAxis stroke={C.gray} tick={{fill:C.gray,fontSize:10}} tickFormatter={v=>'$'+v.toLocaleString()}/>
+<Tooltip content={<CT/>}/>
+<Area type="monotone" dataKey="cwi" name="Car Wash Income" stroke={C.green} fill="url(#cwg)" strokeWidth={2.5}/>
+</AreaChart>
+</ResponsiveContainer>
+</Card>
+<div style={{background:'#0d1a0d',border:'1px solid '+C.green+'33',borderRadius:12,padding:16}}>
+<div style={{fontWeight:800,color:C.green,fontSize:13,marginBottom:8}}>Development Cost With Your PE License</div>
+<div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10}}>
+{[['Normal developer pays:',['Civil site engineering: $80-120K','Structural design: $60-100K','Construction oversight: $50-80K','Permitting coordination: $30-50K','TOTAL SOFT COSTS: $220-350K'],C.red],
+['You pay (licensed PE):',['Civil site engineering: $0 — you do it','Structural design: $0 — you do it','Construction oversight: $0 — you manage it','Permitting coordination: $0 — you do it','TOTAL SOFT COSTS: $0'],C.green]
+].map(([title,items,c],idx)=>(
+<div key={idx}>
+<div style={{fontSize:11,fontWeight:700,color:c,marginBottom:6}}>{title}</div>
+{items.map((x,i)=>(
+<div key={i} style={{fontSize:11,color:i===items.length-1?c:'#CBD5E1',fontWeight:i===items.length-1?800:400,padding:'3px 0',borderBottom:'1px solid '+C.border}}>{x}</div>
+))}
+</div>
+))}
+</div>
+</div>
+</div>}
+
+{tab==='her'&&<div className="fi">
+<div style={{fontWeight:800,fontSize:15,color:'#fff',marginBottom:4}}>Her Contribution — Two Scenarios</div>
+<div style={{fontSize:12,color:C.lgray,marginBottom:16}}>Both scenarios reach the same destination. Her income changes how smooth the ride is — not where you end up. She is 30 now. You are 26.</div>
+<div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:14,marginBottom:16}}>
+<div style={{background:C.card,border:'1px solid '+C.teal+'44',borderRadius:12,padding:16,borderTop:'3px solid '+C.teal}}>
+<div style={{fontWeight:800,color:C.teal,fontSize:13,marginBottom:4}}>Scenario 1 — She Works Until She Is 39</div>
+<div style={{fontSize:11,color:C.lgray,lineHeight:1.7,marginBottom:10}}>Full $3,400/month until she is 37 (your age 33). Slows to $2,000/month after baby at her 35-36. Stops completely when you hit 35 and she is 39.</div>
+<div style={{fontSize:10,color:C.gray,fontWeight:700,marginBottom:4}}>TOTAL SHE EARNS (HER AGE 30-39)</div>
+<div style={{fontSize:26,fontWeight:800,color:C.teal,fontFamily:'monospace'}}>$333,600</div>
+<div style={{fontSize:10,color:C.gray,marginTop:4}}>Covers living expenses during building phase</div>
+</div>
+<div style={{background:C.card,border:'1px solid '+C.purple+'44',borderRadius:12,padding:16,borderTop:'3px solid '+C.purple}}>
+<div style={{fontWeight:800,color:C.purple,fontSize:13,marginBottom:4}}>Scenario 2 — She Stops at Age 35-36</div>
+<div style={{fontSize:11,color:C.lgray,lineHeight:1.7,marginBottom:10}}>Works full time until station is bought. Stops when baby arrives — she is 35-36, you are 31-32. Never goes back.</div>
+<div style={{fontSize:10,color:C.gray,fontWeight:700,marginBottom:4}}>TOTAL SHE EARNS (HER AGE 30-35)</div>
+<div style={{fontSize:26,fontWeight:800,color:C.purple,fontFamily:'monospace'}}>$163,200</div>
+<div style={{fontSize:10,color:C.gray,marginTop:4}}>She earns age 30 to 35 (your age 26-30)</div>
+</div>
+</div>
+<Card style={{marginBottom:16,background:'#0d1a0d',border:'1px solid '+C.green+'44'}}>
+<div style={{fontWeight:800,color:C.green,fontSize:13,marginBottom:10}}>The Most Important Finding</div>
+<div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:10}}>
+{[{l:'Net Worth at 35',s1:'$565K',s2:'$565K',note:'IDENTICAL'},{l:'Passive Income at 35',s1:'$10,650/mo',s2:'$10,650/mo',note:'IDENTICAL'},{l:'Retirement Goal',s1:'Achieved',s2:'Achieved',note:'BOTH WORK'}].map((item,i)=>(
+<div key={i} style={{background:C.card,borderRadius:8,padding:12,textAlign:'center'}}>
+<div style={{fontSize:9,color:C.gray,fontWeight:700,marginBottom:6}}>{item.l}</div>
+<div style={{fontSize:10,color:C.teal,marginBottom:2}}>S1: {item.s1}</div>
+<div style={{fontSize:10,color:C.purple,marginBottom:4}}>S2: {item.s2}</div>
+<div style={{fontSize:12,fontWeight:800,color:C.green}}>{item.note}</div>
+</div>
+))}
+</div>
+</Card>
+<Card style={{marginBottom:16}}>
+<div style={{fontWeight:700,color:C.teal,marginBottom:14,fontSize:13}}>Monthly Household Income — Both Scenarios</div>
+<ResponsiveContainer width="100%" height={240}>
+<LineChart margin={{top:10,right:20,left:10,bottom:5}} data={[
+{age:26,s1:8000,s2:8000},{age:27,s1:8000,s2:8000},{age:28,s1:8000,s2:8000},
+{age:29,s1:8000,s2:8000},{age:30,s1:11500,s2:8100},{age:31,s1:12250,s2:8850},
+{age:32,s1:13000,s2:9600},{age:33,s1:13850,s2:11850},{age:34,s1:15100,s2:13100},
+{age:35,s1:15850,s2:15850},{age:36,s1:17234,s2:17234},{age:37,s1:19879,s2:19879},
+{age:40,s1:25687,s2:25687},{age:45,s1:44245,s2:44245},{age:47,s1:54847,s2:54847}
+]}>
+<CartesianGrid strokeDasharray="3 3" stroke={C.border}/>
+<XAxis dataKey="age" stroke={C.gray} tick={{fill:C.gray,fontSize:11}}/>
+<YAxis stroke={C.gray} tick={{fill:C.gray,fontSize:10}} tickFormatter={v=>'$'+v/1000+'K'}/>
+<Tooltip content={<CT/>}/><Legend wrapperStyle={{fontSize:10,color:C.lgray}}/>
+<Line type="monotone" dataKey="s1" name="S1: Works until she is 39" stroke={C.teal} strokeWidth={2.5} dot={false}/>
+<Line type="monotone" dataKey="s2" name="S2: Stops at 35-36 (your age 31-32)" stroke={C.purple} strokeWidth={2.5} dot={false} strokeDasharray="6 3"/>
+</LineChart>
+</ResponsiveContainer>
+<div style={{fontSize:11,color:C.gray,marginTop:8,textAlign:'center',fontStyle:'italic'}}>Lines converge at age 35 and stay identical forever — both scenarios reach the same destination</div>
+</Card>
+<div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:14,marginBottom:16}}>
+<Card border={C.teal+'44'}>
+<div style={{fontWeight:700,color:C.teal,marginBottom:8,fontSize:12}}>SCENARIO 1 ADVANTAGES</div>
+{['More monthly cash during building — less stress','Faster debt payoff for both','More buffer for emergencies age 26-35','Baby expenses fully covered with two incomes','Gas station fund builds faster','Smoother ride to retirement'].map((x,i)=>(
+<div key={i} style={{display:'flex',gap:8,padding:'5px 0',borderBottom:'1px solid '+C.border}}>
+<span style={{color:C.teal}}>+</span><span style={{fontSize:11,color:C.lgray}}>{x}</span>
+</div>
+))}
+</Card>
+<Card border={C.purple+'44'}>
+<div style={{fontWeight:700,color:C.purple,marginBottom:8,fontSize:12}}>SCENARIO 2 ADVANTAGES</div>
+{['She gets freedom at 35-36 not 39','Full time focus on baby early years','Less stress on family during critical period','You prove the plan works on your income alone','Same retirement outcome either way','Engineering salary covers life at $8,100/month'].map((x,i)=>(
+<div key={i} style={{display:'flex',gap:8,padding:'5px 0',borderBottom:'1px solid '+C.border}}>
+<span style={{color:C.purple}}>+</span><span style={{fontSize:11,color:C.lgray}}>{x}</span>
+</div>
+))}
+</Card>
+</div>
+<div style={{background:'#1a0d00',border:'1px solid '+C.gold+'44',borderRadius:12,padding:16}}>
+<div style={{fontWeight:800,color:C.gold,fontSize:13,marginBottom:8}}>What To Tell Her</div>
+<div style={{fontSize:12,color:'#CBD5E1',lineHeight:1.8}}>"By the time the gas station is running and our baby is here, you have the option to never work again. The plan works without your income. Your contribution during the early years makes the ride smoother — but it does not change where we end up. By the time you are 39-40 you will have the option to do whatever you want with your time. That is what I am building for us."</div>
+</div>
+</div>}
+
+{tab==='timeline'&&<div className="fi">
+<div style={{fontWeight:800,fontSize:15,color:C.gold,marginBottom:4}}>The Complete Timeline — Age 26 to 47</div>
+<div style={{fontSize:12,color:C.lgray,marginBottom:16}}>Every milestone from your first engineering paycheck to the Destination Station. Her age shown in parentheses.</div>
+{[
+{age:'26',her:'30',phase:'Start',color:C.teal,event:'Engineering job starts',detail:'Clock starts on PE license. Roth IRA opened. VOO contributions automated. Gas station fund begins. Kill credit card in 4 months.',nw:'$12K'},
+{age:'26',her:'30',phase:'Start',color:C.teal,event:'Lean years begin',detail:'Household rent $1,300. Live like retail income even though engineering salary feels like a raise. Discipline starts here.',nw:''},
+{age:'27',her:'31',phase:'Phase 0-1',color:C.red,event:'Credit card + student loan GONE',detail:'Month 4: credit card $0. Month 11: your student loan $0. Emergency fund full at $8,000. Zero consumer debt.',nw:'$33K'},
+{age:'28',her:'32',phase:'Phase 2',color:C.gold,event:'Gas station fund building hard',detail:'$2,500/month to station fund every month without fail. $1,000/month to VOO. Portfolio compounding. Start learning gas station financials from bossman.',nw:'$56K'},
+{age:'29',her:'33',phase:'Phase 2',color:C.gold,event:'Station fund approaching target',detail:'Her student loan aggressively attacked. Start active station search — BizBuySell, brokers, fuel distributor relationships. SBA pre-qualification.',nw:'$80K'},
+{age:'30',her:'34',phase:'Phase 3',color:C.purple,event:'BUY GAS STATION 1',detail:'$90-100K total used for down payment, transaction costs, and working capital. SBA 7(a) loan through Live Oak Bank. LLC formed. S-Corp election immediately. PE exam eligible.',nw:'$166K'},
+{age:'30',her:'34',phase:'Phase 3',color:C.purple,event:'PE EXAM — PASS IT',detail:'Licensed Professional Engineer. Automatic salary increase at FDOT. Begin outside consulting with proper disclosure. Consulting income starts building.',nw:''},
+{age:'31-32',her:'35-36',phase:'Phase 4',color:C.blue,event:'Baby arrives',detail:'Station profitable and covering maternity leave gap. Engineering + station = $8,100/month minimum even if she stops. She has the option.',nw:'$223-282K'},
+{age:'32-33',her:'36-37',phase:'Phase 4',color:C.blue,event:'Buy Quadplex — $150K down from station',detail:'3 units renting at $1,800 each = $5,400/month. Net housing cost drops to $342/month. Her student loan gone. Move in, live nearly free.',nw:'$282-404K'},
+{age:'33',her:'37',phase:'Phase 4',color:C.blue,event:'Her student loan GONE',detail:'Aggressively paid off with combined income. All debt except SBA loan eliminated. Surplus surges.',nw:'$404K'},
+{age:'35',her:'39',phase:'Phase 5',color:C.green,event:'RETIRED — Engineering Optional',detail:'Net worth $565K. Passive income $10,650/month. Station + quadplex + portfolio cover life. Move to family home. Quadplex becomes pure rental $5,400/month.',nw:'$565K'},
+{age:'36-37',her:'40-41',phase:'Expansion',color:C.gold,event:'Buy Station 2 — Operator Partner Model',detail:'Funded by Station 1 cash flow. Trusted operator gets 15% stake. LLC operating agreement. Financial controls from day one. Two stations generating $15,000+/month.',nw:'$807K'},
+{age:'38',her:'42',phase:'Expansion',color:C.gold,event:'Quadplex becomes pure rental',detail:'Move to family home. Quadplex 3 units generate $5,400/month passive. Real estate income stream fully established.',nw:'$926K'},
+{age:'39-40',her:'43-44',phase:'Expansion',color:C.teal,event:'MILLIONAIRE',detail:'Net worth crosses $1,000,000. Two stations + quadplex + portfolio + engineering. Monthly income $25,000+. Annual passive $237,000+.',nw:'$1.05-1.18M'},
+{age:'41-43',her:'45-47',phase:'Expansion',color:C.green,event:'Car Wash Development',detail:'PE license for 11-13 years. Develop express tunnel car wash from scratch saving $250-350K in soft costs. Membership model. Year 1 profitable.',nw:'$1.28-2M'},
+{age:'43-47',her:'47-51',phase:'Vision',color:C.purple,event:'Destination Station — The Full Vision',detail:'Deli with seating. Express detailing. Fuel rewards. Integrated loyalty program. $115,000/month net profit from one location. The concept you designed.',nw:'$2M-2.8M'},
+{age:'47',her:'51',phase:'Legacy',color:C.gold,event:'Net Worth $2.8M — Legacy Built',detail:'Annual income $580,000+. Monthly passive $48,000+. Multiple stations. Car wash. Real estate. Portfolio $1M+. Children inherit assets not debt.',nw:'$2.8M'},
+].map((item,i)=>(
+<div key={i} style={{display:'flex',gap:12,padding:'10px 0',borderBottom:'1px solid '+C.border,borderLeft:item.nw?'3px solid '+item.color:'3px solid transparent',paddingLeft:10}}>
+<div style={{minWidth:70,flexShrink:0}}>
+<div style={{fontSize:13,fontWeight:800,color:item.color}}>Age {item.age}</div>
+<div style={{fontSize:9,color:C.gray}}>Her: {item.her}</div>
+{item.nw&&<div style={{fontSize:10,fontWeight:700,color:C.green,marginTop:2}}>{item.nw}</div>}
+</div>
+<div style={{flex:1}}>
+<div style={{display:'flex',gap:8,alignItems:'center',marginBottom:3,flexWrap:'wrap'}}>
+<span style={{background:item.color+'22',color:item.color,border:'1px solid '+item.color+'44',padding:'1px 7px',borderRadius:3,fontSize:9,fontWeight:700}}>{item.phase}</span>
+<span style={{fontSize:12,fontWeight:700,color:'#fff'}}>{item.event}</span>
+</div>
+<div style={{fontSize:11,color:C.lgray,lineHeight:1.5}}>{item.detail}</div>
+</div>
+</div>
+))}
+</div>}
+
+</div>
+</div>);
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
